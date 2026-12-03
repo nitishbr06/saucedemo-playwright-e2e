@@ -30,6 +30,28 @@ Detailed QA and automation documentation:
 | [Framework Architecture](docs/FRAMEWORK_ARCHITECTURE.md) | Framework design, POM, fixtures and CI architecture |
 | [Test Execution Workflow](docs/TEST_EXECUTION_WORKFLOW.md) | Local execution, reporting, failure analysis and CI/CD lifecycle |
 
+## Test Execution Evidence
+
+The following screenshots demonstrate the successful execution of the UI, API, and CI/CD automation suites.
+
+### 1. UI Automation – Cross-Browser Execution
+
+24 test executions passed across Chromium, Firefox, and WebKit.
+
+![Playwright UI Test Report](docs/screenshots/ui-test-report.png)
+
+### 2. API Automation – REST API Validation
+
+7 API scenarios passed, covering GET, POST, PUT, PATCH, and DELETE operations.
+
+![Playwright API Test Report](docs/screenshots/api-test-report.png)
+
+### 3. GitHub Actions – CI/CD Pipeline
+
+Screenshot of the GitHub Actions workflow execution, demonstrating automated UI and API test jobs.
+
+![GitHub Actions Pipeline](docs/screenshots/github-actions-pipeline.png)
+
 ## Technology Stack
 
 | Technology | Purpose |
