@@ -15,6 +15,19 @@ The project demonstrates practical QA automation skills through UI testing of th
 - Separate UI and API test configurations.
 - GitHub Actions CI/CD with independent UI and API jobs.
 
+## Project Documentation
+
+Detailed QA and automation documentation:
+
+| Document | Description |
+|---|---|
+| [Test Scope](docs/TEST_SCOPE.md) | Functional coverage and testing boundaries |
+| [Risk Register](docs/RISK_REGISTER.md) | Identified risks, impact and mitigation |
+| [Test Data Strategy](docs/TEST_DATA.md) | Test data approach and management |
+| [API Test Strategy](docs/API_TEST_STRATEGY.md) | API scenarios, validation and execution strategy |
+| [Framework Architecture](docs/FRAMEWORK_ARCHITECTURE.md) | Framework design, POM, fixtures and CI architecture |
+| [Test Execution Workflow](docs/TEST_EXECUTION_WORKFLOW.md) | Local execution, reporting, failure analysis and CI/CD lifecycle |
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -205,7 +218,7 @@ Workflow file: `.github/workflows/e2e.yml`
 | API   | 7                | 7               | Passed |
 | **Total** | **15**       | **31**          | **Passed** |
 
-The results above reflect the latest successful local test runs and green GitHub Actions pipeline.
+The results above reflect the latest verified successful local UI and API test executions. GitHub Actions has also completed successful UI and API executions in previous verified runs. Refer to the repository's Actions tab for the latest pipeline status.
 
 ## Test Reports and Failure Evidence
 
