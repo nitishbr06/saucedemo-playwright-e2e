@@ -39,7 +39,10 @@ saucedemo-playwright-e2e-starter/
 ├── docs/
 │   ├── TEST_SCOPE.md
 │   ├── RISK_REGISTER.md
-│   └── TEST_DATA.md
+│   ├── TEST_DATA.md
+│   ├── API_TEST_STRATEGY.md
+│   ├── FRAMEWORK_ARCHITECTURE.md
+│   └── TEST_EXECUTION_WORKFLOW.md
 │
 ├── tests/
 │   ├── api/
