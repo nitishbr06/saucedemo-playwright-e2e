@@ -2,9 +2,22 @@
 
 [![Playwright E2E Tests](https://github.com/nitishbr06/saucedemo-playwright-e2e/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/nitishbr06/saucedemo-playwright-e2e/actions/workflows/e2e.yml)
 
-A portfolio-ready end-to-end and API automation framework built using **Playwright, TypeScript, and GitHub Actions**.
+A portfolio-ready UI and API test automation framework built using **Playwright, TypeScript, and GitHub Actions**.
 
-The project demonstrates practical QA automation skills through UI testing of the SauceDemo application, REST API testing using JSONPlaceholder, cross-browser execution, Page Object Model design, and CI/CD integration.
+This project demonstrates an end-to-end QA automation approach, covering functional UI testing of SauceDemo, REST API validation using JSONPlaceholder, cross-browser execution, reusable test architecture, and CI/CD integration.
+
+### Project Snapshot
+
+| Metric | Coverage |
+|---|---|
+| UI Test Scenarios | 8 |
+| API Test Scenarios | 7 |
+| Total Unique Scenarios | 15 |
+| UI Test Executions | 24 |
+| API Test Executions | 7 |
+| Total Test Executions | 31 |
+| Browsers | Chromium, Firefox, WebKit |
+| CI/CD | GitHub Actions |
 
 ## Project Highlights
 
