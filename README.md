@@ -11,11 +11,12 @@ This project demonstrates an end-to-end QA automation approach, covering functio
 | Metric | Coverage |
 |---|---|
 | UI Test Scenarios | 8 |
-| API Test Scenarios | 7 |
-| Total Unique Scenarios | 15 |
+| API Test Cases | 11 |
+| Schema Validator Unit Tests | 1 |
+| Total Unique Test Cases | 20 |
 | UI Test Executions | 24 |
-| API Test Executions | 7 |
-| Total Test Executions | 31 |
+| API Test Executions | 12 |
+| Total Test Executions | 36 |
 | Browsers | Chromium, Firefox, WebKit |
 | CI/CD | GitHub Actions |
 
@@ -29,6 +30,8 @@ This project demonstrates an end-to-end QA automation approach, covering functio
 - Screenshots, videos, traces, and HTML reports.
 - Separate UI and API test configurations.
 - GitHub Actions CI/CD with independent UI and API jobs.
+- API response schema validation using AJV.
+- Positive and negative API testing, including malformed identifiers and incomplete payloads.
 
 ## Project Documentation
 
@@ -55,8 +58,7 @@ The following screenshots demonstrate the successful execution of the UI, API, a
 
 ### 2. API Automation – REST API Validation
 
-7 API scenarios passed, covering GET, POST, PUT, PATCH, and DELETE operations.
-
+12 API test cases passed, covering CRUD operations, negative scenarios, response validation, and AJV schema validation.
 ![Playwright API Test Report](docs/screenshots/api-test-report.png)
 
 ### 3. GitHub Actions – CI/CD Pipeline
@@ -96,10 +98,16 @@ saucedemo-playwright-e2e-starter/
 │
 ├── tests/
 │   ├── api/
-│   │   └── posts.api.spec.ts
+│   │   ├── posts.api.spec.ts
+│   │   ├── schemas/
+│   │   │   ├── post.schema.ts
+│   │   │   └── error.schema.ts
+│   │   └── utils/
+│   │       └── schema-validator.ts
 │   │
 │   ├── fixtures/
-│   │   └── test-fixtures.ts
+│   │   ├── test-fixtures.ts
+│   │   └── api-fixtures.ts
 │   │
 │   ├── pages/
 │   │   ├── login.page.ts
@@ -141,17 +149,31 @@ Each UI scenario runs against Chromium, Firefox, and WebKit.
 
 The API suite uses JSONPlaceholder as a separate public REST API test target.
 
-| Method | Scenario |
-|---|---|
-| GET | Retrieve a post |
-| GET | Retrieve posts filtered by user ID |
-| POST | Create a post |
-| PUT | Replace a post |
-| PATCH | Partially update a post |
-| DELETE | Delete a post |
-| GET | Validate 404 for an invalid post |
+| Method | Scenario | Expected Result |
+|---|---|---|
+| GET | Retrieve an individual post | 200 |
+| GET | Retrieve posts filtered by user ID | 200 |
+| POST | Create a post | 201 |
+| PUT | Replace a post | 200 |
+| PATCH | Partially update a post | 200 |
+| DELETE | Delete a post | 200 |
+| GET | Retrieve an invalid numeric post ID | 404 |
+| GET | Retrieve a non-numeric post ID | 404 |
+| GET | Filter using an unknown user ID | 200 – Empty array |
+| POST | Submit a post without a title | 201 |
+| POST | Submit a post without a body | 201 |
 
-**Important:** JSONPlaceholder simulates write operations. POST, PUT, PATCH, and DELETE responses do not represent persistent database changes.
+### Additional Schema Validation
+
+One additional unit test validates that the AJV schema validator rejects an invalid post response.
+
+The framework uses:
+- Reusable API fixtures.
+- AJV-based JSON schema validation.
+- Separate schemas for successful post responses and empty error responses.
+- Response content-type assertions.
+
+**Important:** JSONPlaceholder simulates write operations. POST, PUT, PATCH, and DELETE responses do not represent persistent database changes. It also accepts incomplete POST payloads, as documented in the negative test scenarios.
 
 The API suite is intentionally separate from SauceDemo UI testing because SauceDemo is not being used as a documented REST API target.
 
@@ -187,13 +209,13 @@ npm test
 npm run test:api
 ```
 
-### Run smoke tests
+### Run UI smoke tests
 
 ```bash
 npm run test:smoke
 ```
 
-### Run regression tests
+### Run UI regression tests
 
 ```bash
 npm run test:regression

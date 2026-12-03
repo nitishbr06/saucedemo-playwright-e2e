@@ -34,13 +34,20 @@ JSONPlaceholder is used as a separate public API testing target. It is not an AP
 
 - GET individual post.
 - GET posts filtered by user ID.
+- GET posts using an unknown user ID.
 - POST new post.
+- POST request without a title.
+- POST request without a body.
 - PUT existing post.
 - PATCH selected post fields.
 - DELETE existing post.
-- Negative testing for an invalid post ID.
-- HTTP status validation.
-- Response payload validation.
+- Negative testing for invalid numeric post IDs.
+- Negative testing for non-numeric post IDs.
+- HTTP status code validation.
+- Response header and content-type validation.
+- JSON response structure and data-type validation.
+- Positive and negative JSON schema validation using AJV.
+- Reusable API request fixtures.
 
 ### Out of Scope
 
@@ -76,7 +83,14 @@ The API configuration uses a separate Playwright configuration to avoid mixing A
 | API_004 | PUT | Replace an existing post | 200 |
 | API_005 | PATCH | Partially update an existing post | 200 |
 | API_006 | DELETE | Delete an existing post | 200 |
-| API_007 | GET | Retrieve an invalid post ID | 404 |
+| API_007 | GET | Retrieve a non-existent numeric post ID | 404 |
+| API_008 | GET | Retrieve a post using a non-numeric ID | 404 |
+| API_009 | GET | Filter posts using an unknown user ID | 200 – Empty array |
+| API_010 | POST | Submit a post without a title | 201 |
+| API_011 | POST | Submit a post without a body | 201 |
+| API_012 | Schema Validation | Reject an invalid post response | Validation failure |
+
+**Note:** API_012 is a schema-validator negative test, not an HTTP endpoint request. The suite contains 11 endpoint scenarios and one schema-validation unit test.
 
 ## 6. Detailed Validation Strategy
 
@@ -145,6 +159,73 @@ Validations:
 - Verify HTTP status code is 404.
 - Confirm that an invalid resource request is handled as expected.
 
+### Negative Test – Non-Numeric Post ID
+
+Endpoint: `GET /posts/abc`
+
+Validations:
+- Verify HTTP status code is 404.
+- Verify response content type is JSON.
+- Validate the empty error response using `errorSchema`.
+- Verify the response body is an empty object.
+
+### Negative Test – Unknown User ID
+
+Endpoint: `GET /posts?userId=999999`
+
+Validations:
+- Verify HTTP status code is 200.
+- Verify response content type is JSON.
+- Verify response is an array.
+- Verify the array contains zero records.
+
+### Negative Test – POST Without Title
+
+Endpoint: `POST /posts`
+
+Validations:
+- Submit a payload containing `userId` and `body`, without `title`.
+- Verify HTTP status code is 201.
+- Verify the returned payload contains the submitted fields.
+- Verify the response does not contain a `title` property.
+
+### Negative Test – POST Without Body
+
+Endpoint: `POST /posts`
+
+Validations:
+- Submit a payload containing `userId` and `title`, without `body`.
+- Verify HTTP status code is 201.
+- Verify the returned payload contains the submitted fields.
+- Verify the response does not contain a `body` property.
+
+**Observed API behavior:** JSONPlaceholder accepts both incomplete POST payloads and returns HTTP 201. These tests document the behavior of this public simulation API; they do not represent strict business validation.
+
+### JSON Schema Validation Using AJV
+
+The framework uses AJV to validate API response structures.
+
+Post response schema:
+- Validates that `userId` and `id` are integers.
+- Validates that `title` and `body` are strings.
+- Requires all four properties.
+- Rejects unexpected additional properties.
+
+Error response schema:
+- Validates the empty JSON object returned for invalid post IDs.
+
+Schema validator negative test:
+- Supplies an invalid post object with a string `userId`.
+- Verifies that schema validation throws an error.
+
+The schema validator is reusable across API test cases and provides detailed validation errors when a response does not match the expected schema.
+
+### Response Header Validation
+
+Successful and negative endpoint tests validate that the response content type contains `application/json`.
+
+This ensures the API returns the expected response format in addition to the correct HTTP status and payload.
+
 ## 7. Test Data Strategy
 
 The API tests use controlled synthetic payloads.
@@ -171,21 +252,55 @@ Test data principles:
 
 ## 8. Automation Architecture
 
-The API suite uses Playwright's built-in `request` fixture.
+The API suite uses Playwright's `APIRequestContext` with a custom reusable fixture.
 
-The dedicated API configuration provides:
+### Architecture Components
 
+| Component | Responsibility |
+|---|---|
+| `playwright.api.config.ts` | API-specific test configuration |
+| `tests/api/posts.api.spec.ts` | API test scenarios and assertions |
+| `tests/fixtures/api-fixtures.ts` | Reusable API request fixture |
+| `tests/api/schemas/post.schema.ts` | Expected post response schema |
+| `tests/api/schemas/error.schema.ts` | Expected error response schema |
+| `tests/api/utils/schema-validator.ts` | AJV-based schema validation |
+
+### Reusable API Fixture
+
+The custom API fixture extends Playwright's base test and exposes an `api` request context.
+
+Benefits:
+- Centralized API request setup.
+- Reusable request context across test cases.
+- Cleaner test specifications.
+- Improved maintainability and separation of concerns.
+
+### Schema Validation
+
+AJV is integrated for JSON response schema validation.
+
+The schema validator:
+- Compiles the supplied schema.
+- Validates the response data.
+- Collects detailed validation errors.
+- Throws a descriptive error when validation fails.
+
+### Dedicated API Configuration
+
+The API configuration provides:
 - API base URL.
 - JSON Accept header.
 - Separate test discovery directory.
 - Separate HTML report directory.
 - Separate test-results output directory.
 
-Configuration file: `playwright.api.config.ts`
+The API tests execute independently of the UI cross-browser suite.
 
-Test specification: `tests/api/posts.api.spec.ts`
+### Dependencies
 
-The API tests are executed independently of the UI suite.
+- Playwright Test
+- TypeScript
+- AJV (JSON schema validation)
 
 ## 9. Execution Strategy
 
@@ -246,18 +361,29 @@ Capture the failed test details and inspect the Playwright HTML report before cl
 
 ## 12. Execution Results
 
-Latest verified API execution:
+Latest verified local API execution:
 
 | Metric | Result |
 |---|---:|
-| Total scenarios | 7 |
-| Passed | 7 |
+| Total API test cases | 12 |
+| Endpoint scenarios | 11 |
+| Schema-validator unit tests | 1 |
+| Passed | 12 |
 | Failed | 0 |
 | Pass rate | 100% |
-| Local execution time | Approximately 1.5 seconds |
-| GitHub Actions API job | Green |
+| GitHub Actions API job | Previously verified green |
 
-These results reflect the latest observed successful execution. They are not a historical trend or performance benchmark.
+Latest verified complete framework execution:
+
+| Test Suite | Test Executions | Result |
+|---|---:|---|
+| UI – Chromium | 8 | Passed |
+| UI – Firefox | 8 | Passed |
+| UI – WebKit | 8 | Passed |
+| API | 12 | Passed |
+| **Total** | **36** | **All passed** |
+
+These results reflect the latest observed successful local execution. GitHub Actions status is reported separately and should be refreshed after the latest changes are pushed.
 
 ## 13. Entry and Exit Criteria
 
@@ -267,26 +393,29 @@ These results reflect the latest observed successful execution. They are not a h
 - Dependencies are available.
 - API configuration is valid.
 - Public API endpoint is reachable.
-- Test specifications are available.
+- Test specifications and schemas are available.
+- Required environment configuration is present.
 
 ### Exit Criteria
 
-- All seven API scenarios pass.
+- All 12 API test cases execute successfully.
+- All 11 endpoint scenarios pass.
+- Schema-validator negative test passes.
 - No unresolved test failures remain.
 - API HTML report is generated.
-- GitHub Actions API job completes successfully.
-- Any external service or environment failures are documented.
+- GitHub Actions API job completes successfully after the latest changes are pushed.
+- External service limitations and observed API behavior are documented.
 
 ## 14. Future Improvements
 
-- Add JSON schema validation.
-- Add response header and content-type validation.
-- Add query parameter boundary testing.
-- Add more negative request payload scenarios.
-- Add reusable API request helpers.
-- Add API response-time thresholds as a separately designed performance check.
+- Add OpenAPI-based contract testing when an API specification is available.
 - Introduce environment-specific API configuration.
-- Add contract testing using an OpenAPI specification when available.
+- Add reusable request payload builders and test data factories.
+- Add additional query parameter boundary and malformed payload scenarios.
+- Introduce API response-time thresholds as a separately designed performance check.
+- Add authentication and authorization testing when supported by the target API.
+- Integrate richer API failure diagnostics and reporting.
+- Explore API mocking and network interception for isolated testing.
 
 ---
 
