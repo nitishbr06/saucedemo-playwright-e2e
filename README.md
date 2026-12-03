@@ -271,13 +271,15 @@ Workflow file: `.github/workflows/e2e.yml`
 
 ## Latest Verified Test Results
 
-| Suite | Unique Scenarios | Test Executions | Result |
-|-------|-----------------:|----------------:|--------|
-| UI    | 8                | 24              | Passed |
-| API   | 7                | 7               | Passed |
-| **Total** | **15**       | **31**          | **Passed** |
+| Suite | Unique Scenarios / Test Cases | Test Executions | Result |
+|-------|------------------------------:|----------------:|--------|
+| UI    | 8                             | 24              | Passed |
+| API   | 12                            | 12              | Passed |
+| **Total** | **20**                    | **36**          | **Passed** |
 
-The results above reflect the latest verified successful local UI and API test executions. GitHub Actions has also completed successful UI and API executions in previous verified runs. Refer to the repository's Actions tab for the latest pipeline status.
+The API suite includes 11 endpoint scenarios and one schema-validator unit test.
+
+The results above reflect the latest verified successful local UI and API test executions. GitHub Actions has completed successful UI and API executions in previous runs. Refer to the repository's Actions tab for the latest pipeline status.
 
 ## Test Reports and Failure Evidence
 
