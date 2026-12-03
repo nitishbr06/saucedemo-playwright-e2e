@@ -1,143 +1,304 @@
-# SauceDemo – Playwright E2E Automation
+# Playwright E2E Automation Framework
 
-Portfolio project validating high-value customer journeys on the public SauceDemo e-commerce demonstration application.
+A portfolio-ready end-to-end and API automation framework built using **Playwright, TypeScript, and GitHub Actions**.
 
-## Stack
+The project demonstrates practical QA automation skills through UI testing of the SauceDemo application, REST API testing using JSONPlaceholder, cross-browser execution, Page Object Model design, and CI/CD integration.
 
-- Playwright Test + TypeScript
-- Page Object Model and custom fixtures
-- GitHub Actions
-- Playwright HTML Reporter
-- Screenshots, video and trace retained on failure
+## Project Highlights
 
-## Application and safe-use assumptions
+- Cross-browser UI automation using Chromium, Firefox, and WebKit.
+- API automation covering GET, POST, PUT, PATCH, and DELETE.
+- Page Object Model (POM) architecture.
+- Reusable Playwright fixtures.
+- Smoke and regression test tagging.
+- Screenshots, videos, traces, and HTML reports.
+- Separate UI and API test configurations.
+- GitHub Actions CI/CD with independent UI and API jobs.
 
-- AUT: https://www.saucedemo.com/
-- Public demonstration application, not a production merchant.
-- Uses the published demo account `standard_user` / `secret_sauce`.
-- Checkout uses synthetic customer details (`Test Customer`, postal code `560001`); no real payment or shipping transaction is performed.
-- Tests are sequential locally/ in CI to reduce load and avoid concurrent mutation of shared demo-account state.
-- This project does not attempt to test the Sauce Labs commercial platform, private APIs, or any production system.
-- Review the current site terms and any applicable usage guidance before running automation. Stop if access restrictions or instability are observed.
+## Technology Stack
 
-## Covered journeys
-
-| Area | Coverage |
+| Technology | Purpose |
 |---|---|
-| Authentication | Valid login, invalid credentials, locked user, logout |
-| Product discovery | Inventory loads, product count, price sorting |
-| Cart | Add product, verify cart, remove product |
-| Checkout | Required-field validation, checkout overview, order confirmation |
-| Profile changes | Not applicable: the demo application does not expose a customer profile-edit workflow |
+| Playwright | UI and API automation |
+| TypeScript | Programming language |
+| Node.js | Runtime |
+| SauceDemo | UI application under test |
+| JSONPlaceholder | Public REST API test target |
+| GitHub Actions | CI/CD pipeline |
+| HTML Reporter | Test reporting |
 
-The successful checkout is a simulated demo workflow. No real order, payment, or fulfilment occurs.
-
-## Project structure
+## Project Structure
 
 ```text
-.
-├── .github/workflows/e2e.yml
+saucedemo-playwright-e2e-starter/
+│
+├── .github/
+│   └── workflows/
+│       └── e2e.yml
+│
+├── docs/
+│   ├── TEST_SCOPE.md
+│   ├── RISK_REGISTER.md
+│   └── TEST_DATA.md
+│
 ├── tests/
-│   ├── fixtures/test-fixtures.ts
+│   ├── api/
+│   │   └── posts.api.spec.ts
+│   │
+│   ├── fixtures/
+│   │   └── test-fixtures.ts
+│   │
 │   ├── pages/
 │   │   ├── login.page.ts
 │   │   ├── inventory.page.ts
 │   │   ├── cart.page.ts
 │   │   └── checkout.page.ts
+│   │
 │   ├── auth.spec.ts
 │   └── shopping-journey.spec.ts
-├── playwright.config.ts
+│
+├── .env.example
+├── .gitignore
 ├── package.json
-└── tsconfig.json
+├── package-lock.json
+├── playwright.config.ts
+├── playwright.api.config.ts
+├── tsconfig.json
+└── README.md
 ```
 
-## Prerequisites
+## UI Automation Coverage
 
-- Node.js 20+ (CI uses Node 22)
+The UI suite contains eight scenarios:
+
+| Test scenario | Coverage |
+|---|---|
+| Standard user login | Positive authentication |
+| Invalid credentials | Negative authentication |
+| Locked user login | Account restriction |
+| Logout | Session termination |
+| Shopping and checkout | End-to-end purchase journey |
+| Checkout validation | Mandatory field validation |
+| Product sorting | Price low to high |
+| Cart removal | Cart functionality |
+
+Each UI scenario runs against Chromium, Firefox, and WebKit.
+
+## API Automation Coverage
+
+The API suite uses JSONPlaceholder as a separate public REST API test target.
+
+| Method | Scenario |
+|---|---|
+| GET | Retrieve a post |
+| GET | Retrieve posts filtered by user ID |
+| POST | Create a post |
+| PUT | Replace a post |
+| PATCH | Partially update a post |
+| DELETE | Delete a post |
+| GET | Validate 404 for an invalid post |
+
+**Important:** JSONPlaceholder simulates write operations. POST, PUT, PATCH, and DELETE responses do not represent persistent database changes.
+
+The API suite is intentionally separate from SauceDemo UI testing because SauceDemo is not being used as a documented REST API target.
+
+## Test Execution
+
+### Prerequisites
+
+- Node.js 22 or compatible supported version
 - npm
 - Git
 
-## Setup
+### Installation
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/nitishbr06/saucedemo-playwright-e2e.git
+
 cd saucedemo-playwright-e2e
-npm install
-npx playwright install chromium
+
+npm ci
+
+npx playwright install chromium firefox webkit
 ```
 
-For a reproducible install after `package-lock.json` has been generated and committed, use `npm ci`.
-
-## Run tests
+### Run UI tests
 
 ```bash
-npm test                 # full suite
-npm run test:smoke        # smoke-tagged tests
-npm run test:regression   # regression-tagged tests
-npm run test:headed       # visible browser
-npm run test:ui           # Playwright UI mode
-npm run report            # open latest HTML report
+npm test
 ```
 
-Optional environment overrides:
+### Run API tests
 
 ```bash
-export BASE_URL=https://www.saucedemo.com
-export E2E_USERNAME=standard_user
-export E2E_PASSWORD=secret_sauce
+npm run test:api
 ```
 
-The public demo credentials are intentionally defaults, not private secrets. Do not commit personal credentials or production secrets.
+### Run smoke tests
 
-## CI behavior
+```bash
+npm run test:smoke
+```
 
-GitHub Actions runs on pushes and pull requests targeting `main` or `master`, plus manual dispatch. It installs Chromium, runs the suite, and uploads `playwright-report/` and `test-results/` even when tests fail. The workflow uses one worker and retries twice in CI.
+### Run regression tests
 
-To enable CI:
-1. Create a GitHub repository.
-2. Push this project to the repository's `main` branch.
-3. Open **Actions** and confirm the workflow is enabled.
-4. Create a pull request and inspect the run.
-5. Download `playwright-e2e-artifacts` to inspect the HTML report and failure evidence.
+```bash
+npm run test:regression
+```
 
-## Evidence and reporting
+### Run tests in headed mode
 
-- HTML report: `playwright-report/index.html`
-- Failure artifacts: `test-results/`
-- Screenshot: captured on failure
-- Video: retained on failure
-- Trace: retained on failure; inspect with `npx playwright show-trace <trace.zip>`
+```bash
+npm run test:headed
+```
 
-A report is generated only after the suite has actually run. This starter repository does not include fabricated pass/fail evidence or claim a CI run has succeeded. Commit the generated `package-lock.json` and attach real GitHub Actions run evidence after executing it.
+### Open UI HTML report
 
-## Test data strategy
+```bash
+npm run report
+```
 
-- Dedicated public demo user; no personal account.
-- Synthetic checkout identity and postal code.
-- Each test starts from the login page and creates its own cart state.
-- Tests avoid destructive account changes and do not place real orders.
-- No shared external database or production data.
+### Open API HTML report
 
-## Quality risks and limitations
+```bash
+npx playwright show-report playwright-api-report
+```
 
-1. SauceDemo is a shared public demo and may be reset, rate-limited, or changed without notice.
-2. A network outage or demo-site incident can cause failures unrelated to application regressions.
-3. One browser engine (Chromium) is configured initially; Firefox and WebKit can be added after baseline stability.
-4. No profile-edit journey exists in the AUT, so profile changes are explicitly out of scope.
-5. The current suite is a functional UI baseline, not a security, accessibility, performance, payment, or production-readiness assessment.
-6. Retries reduce transient noise but do not prove reliability. Track first-attempt pass rate separately from final pass rate.
+## Playwright Configuration
 
-## Suggested release gate
+The UI configuration includes:
 
-- All smoke tests pass.
-- No unresolved high-severity failures in checkout or authentication.
-- Review flaky tests and trace artifacts before accepting a retry-only pass.
-- Confirm the public demo is available before interpreting a failed run as a product defect.
+- Three browser projects: Chromium, Firefox, and WebKit.
+- `data-test` as the test ID attribute.
+- Retries enabled in CI.
+- Screenshots, videos, and traces retained on failure.
+- Separate API test exclusion using `testIgnore`.
+- HTML reporting.
 
-## Next improvements
+The API configuration uses a separate base URL, output directory, and HTML report.
 
-- Add Firefox and WebKit projects.
-- Add a `global-setup` authentication-state strategy only if it remains isolated and deterministic.
-- Add accessibility checks and API contract tests where supported.
-- Add a coverage matrix mapping requirement IDs to test IDs.
-- Add scheduled nightly execution and trend tracking.
+## CI/CD Integration
+
+GitHub Actions executes two independent jobs:
+
+**1. E2E job**
+- Installs dependencies.
+- Installs Chromium, Firefox, and WebKit.
+- Executes UI tests across all three browsers.
+- Uploads HTML reports and failure evidence.
+
+**2. API job**
+- Installs dependencies.
+- Executes API tests using the dedicated API configuration.
+- Uploads the API HTML report and test results.
+
+Workflow file: `.github/workflows/e2e.yml`
+
+## Latest Verified Test Results
+
+| Suite | Unique Scenarios | Test Executions | Result |
+|-------|-----------------:|----------------:|--------|
+| UI    | 8                | 24              | Passed |
+| API   | 7                | 7               | Passed |
+| **Total** | **15**       | **31**          | **Passed** |
+
+The results above reflect the latest successful local test runs and green GitHub Actions pipeline.
+
+## Test Reports and Failure Evidence
+
+The framework generates:
+
+- HTML execution reports.
+- Screenshots on test failure.
+- Videos retained on failure.
+- Playwright traces retained on failure.
+- Separate UI and API test result directories.
+
+Generated reports and test artifacts are excluded from Git using `.gitignore`. CI uploads them as downloadable workflow artifacts.
+
+## QA Engineering Concepts Demonstrated
+
+- Risk-based test coverage.
+- Positive and negative testing.
+- End-to-end business workflow validation.
+- API functional testing.
+- Cross-browser compatibility.
+- Reusable automation architecture.
+- Test data management.
+- CI/CD pipeline integration.
+- Failure diagnostics and reporting.
+
+## Scope and Limitations
+
+- SauceDemo is a public demo application, not a production e-commerce platform.
+- JSONPlaceholder is a separate simulated REST API.
+- API write operations are not persisted.
+- The framework does not perform real payments or create real customer orders.
+- Tests depend on the availability and behavior of the public demo services.
+
+## Test Data Strategy and Safe-use Assumptions
+
+### UI Test Data
+
+- Use the dedicated SauceDemo public demo account.
+- Use synthetic checkout information and postal codes.
+- Each test establishes its own application state.
+- Tests avoid destructive account changes.
+- No real payment transactions or customer orders are performed.
+- No production customer information is used.
+
+### API Test Data
+
+- Use JSONPlaceholder's public `/posts` endpoints.
+- Use predefined test payloads for POST, PUT, and PATCH operations.
+- Validate response status codes and response body structure.
+- Treat write operations as simulated because JSONPlaceholder does not persist changes.
+
+## Quality Risks and Mitigation
+
+| Risk | Potential impact | Mitigation |
+|---|---|---|
+| Public demo application unavailable | UI tests fail | Check application availability before classifying failures |
+| Network instability | Intermittent failures | Review traces and retry evidence |
+| Shared demo environment changes | Unexpected test failures | Maintain independent, repeatable tests |
+| API service unavailable | API tests fail | Validate service availability before interpreting failures |
+| Cross-browser differences | Browser-specific failures | Execute tests against all three browser engines |
+
+### Retry Strategy
+
+- Local execution uses zero retries by default.
+- CI execution allows up to two retries.
+- Retry success should not automatically be treated as proof of stability.
+- Review first-attempt failures, traces, and screenshots to identify flaky behavior.
+
+## Suggested Release Gate
+
+The following criteria can be used when evaluating a framework execution:
+
+1. All smoke tests pass.
+2. No unresolved high-severity authentication or checkout failures.
+3. UI tests pass across Chromium, Firefox, and WebKit.
+4. API functional tests pass.
+5. Review retry-only passes and investigate flaky tests.
+6. HTML reports and failure evidence are available.
+7. Confirm public application and API availability before attributing failures to application defects.
+
+These are proposed quality gates, not claims of formal production release approval.
+
+## Future Enhancements
+
+- Add accessibility testing.
+- Add visual regression testing.
+- Add API schema validation.
+- Introduce environment-based configuration.
+- Add Docker-based execution.
+- Integrate test reporting dashboards.
+- Expand coverage with additional negative and edge cases.
+
+## Repository
+
+GitHub: https://github.com/nitishbr06/saucedemo-playwright-e2e
+
+---
+
+**Built to demonstrate practical QA automation engineering using Playwright, TypeScript, API testing, cross-browser validation, and CI/CD.**
